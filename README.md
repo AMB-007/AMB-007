@@ -1,12 +1,9 @@
-## Selected work
 
-<div align="center">
 
 <p align="center">
   <a href="https://www.gitskins.com/github-profile-readme-generator?utm_source=github_readme&amp;utm_medium=readme&amp;utm_campaign=header_image&amp;utm_content=amb-007"><img src="https://www.gitskins.com/api/section/hero?username=amb-007&theme=neon&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F116742664%3Fu%3D5b807972b6577fa11e94420a58f0927b4394b1f4%26v%3D4" alt="amb-007 hero visual" /></a>
 </p>
 
-<p><b>Freelance developer or consultant</b></p>
 
 </div>
 
