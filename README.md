@@ -38,4 +38,4 @@
 
 <a href="https://github.com/amb-007">GitHub</a> · <a href="https://arjun-m-babu.vercel.app/">Website</a>
 
-<p align="center"><sub>Arjun M Babu · Creative portfolio generated with <a href="https://www.gitskins.com/github-profile-readme-generator?utm_source=github_readme&amp;utm_medium=readme&amp;utm_campaign=footer&amp;utm_content=amb-007">GitSkins</a></sub></p>
+
