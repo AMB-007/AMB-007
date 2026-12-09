@@ -15,7 +15,7 @@ PORTFOLIO = "https://arjun-m-babu.vercel.app/"
 EMAIL = "arjunmbabu.ds@gmail.com"
 GITHUB_URL = f"https://github.com/{USER}"
 SHOW_PROFILE_VIEWS = True                      # komarev.com counter badge in the header
-MAX_PROJECTS = int(os.environ.get("MAX_PROJECTS", "6"))   # newest commit first
+MAX_PROJECTS = int(os.environ.get("MAX_PROJECTS", "4"))   # newest commit first
 SKILLS = [                                     # (group, colour key, [(name, 2-letter icon text), ...])
     ("PROGRAMMING", "prog", [("Python", "Py"), ("SQL", "SQ")]),
     ("DATA ANALYSIS", "data", [("Pandas", "Pd"), ("NumPy", "Np"), ("EDA", "ED"), ("Data Cleaning", "DC"),
@@ -66,8 +66,10 @@ def http(url, body=None, binary=False):
 
 
 GQL = """query($login:String!){user(login:$login){
- pinnedItems(first:6,types:REPOSITORY){nodes{... on Repository{name url description forkCount pushedAt
-  languages(first:8,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}}
+ repositories(first:20,ownerAffiliations:OWNER,isFork:false,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{
+  name url description forkCount pushedAt
+  defaultBranchRef{target{... on Commit{committedDate}}}
+  languages(first:8,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}
  contributionsCollection{contributionCalendar{totalContributions
   weeks{contributionDays{date contributionCount}}}}}}"""
 
@@ -86,17 +88,21 @@ def load():
     d = dict(login=u["login"], name=u.get("name") or u["login"], bio=(u.get("bio") or "").strip(),
              location=(u.get("location") or "").strip(), repos=u["public_repos"])
     repos = http(f"https://api.github.com/users/{USER}/repos?per_page=100&type=owner&sort=pushed")
-    pinned, cal = [], None
+    chosen, cal = [], None
     try:
         g = http("https://api.github.com/graphql",
                  body=json.dumps({"query": GQL, "variables": {"login": USER}}).encode())["data"]["user"]
-        for n in g["pinnedItems"]["nodes"]:
-            pinned.append(dict(name=n["name"], url=n["url"], desc=n["description"] or "", forks=n["forkCount"],
-                               pushed=n["pushedAt"], langs=[(e["node"]["name"], e["size"]) for e in n["languages"]["edges"]]))
+        for n in g["repositories"]["nodes"]:
+            if n["name"].lower() == USER.lower():
+                continue
+            target = (n.get("defaultBranchRef") or {}).get("target") or {}
+            pushed = target.get("committedDate") or n["pushedAt"]
+            chosen.append(dict(name=n["name"], url=n["url"], desc=n["description"] or "", forks=n["forkCount"],
+                               pushed=pushed, langs=[(e["node"]["name"], e["size"]) for e in n["languages"]["edges"]]))
         cal = g["contributionsCollection"]["contributionCalendar"]
     except Exception as e:
         print(f"[info] GraphQL unavailable ({e}) - using REST fallback", file=sys.stderr)
-    chosen, have = list(pinned), {p["name"] for p in pinned}
+    have = {p["name"] for p in chosen}
     for r in sorted(repos, key=lambda r: r["pushed_at"], reverse=True):
         if len(chosen) >= MAX_PROJECTS:
             break
@@ -127,6 +133,7 @@ def load():
 
 
 def finish(d):
+    d["projects"] = d["projects"][:MAX_PROJECTS]
     flat = [c for w in d["weeks"] for _, c in w]
     d["total"] = sum(flat)
     d["active"] = sum(1 for c in flat if c > 0)
