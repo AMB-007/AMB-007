@@ -2,7 +2,7 @@ name: Update profile cards
 
 on:
   schedule:
-    - cron: "*/30 * * * *"      # every 30 minutes (GitHub may delay scheduled runs a little)
+    - cron: "*/15 * * * *"      # every 15 minutes (GitHub may delay scheduled runs a little)
   workflow_dispatch:             # manual "Run workflow" button
   push:
     branches: [main]
