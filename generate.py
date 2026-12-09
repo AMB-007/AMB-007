@@ -13,6 +13,7 @@ USER = os.environ.get("GH_USER", "AMB-007")
 LINKEDIN = "https://www.linkedin.com/in/arjun-m-babu/"
 PORTFOLIO = "https://arjun-m-babu.vercel.app/"
 EMAIL = "arjunmbabu.ds@gmail.com"
+GITHUB_URL = f"https://github.com/{USER}"
 SHOW_PROFILE_VIEWS = True                      # komarev.com counter badge in the header
 MAX_PROJECTS = int(os.environ.get("MAX_PROJECTS", "6"))   # newest commit first
 SKILLS = [                                     # (group, colour key, [(name, 2-letter icon text), ...])
@@ -528,12 +529,70 @@ def skills_card():
     return piece(W, h_, lab(36, 44, "CORE SKILLS") + body, label="Core Skills: " + ", ".join(n for _, _, g in SKILLS for n, _ in g))
 
 
-def footer_card():
-    h_ = 52
-    today = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
-    b = (t(36, 31, f"GITHUB.COM/{USER.upper()}", 10, MUTED, MONO, 400, extra='letter-spacing="1.2"')
-         + t(744, 31, f"UPDATED {today}", 10, MUTED, MONO, 400, "end", 'letter-spacing="1.2"'))
-    return piece(W, h_, b, label="Footer")
+def footer_icon(kind, bx, by):
+    """Draw a 16x16 copper icon badge inside the footer link pill."""
+    out = f'<rect x="{bx:.1f}" y="{by:.1f}" width="16" height="16" rx="3" fill="{COPPER}"/>'
+    cx, cy = bx + 8, by + 8
+    if kind == "linkedin":
+        out += t(cx, by + 11.5, "in", 9.5, "#14100c", UI, 800, "middle")
+    elif kind == "portfolio":
+        out += (f'<g stroke="#14100c" stroke-width="1.2" fill="none">'
+                f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5"/>'
+                f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="2.1" ry="5"/>'
+                f'<path d="M{cx-5:.1f} {cy:.1f}H{cx+5:.1f}"/></g>')
+    elif kind == "email":
+        out += (f'<g stroke="#14100c" stroke-width="1.25" fill="none" stroke-linejoin="round">'
+                f'<rect x="{cx-5:.1f}" y="{cy-3.5:.1f}" width="10" height="7" rx="1"/>'
+                f'<path d="M{cx-4.5:.1f} {cy-3:.1f}L{cx:.1f} {cy+.6:.1f}L{cx+4.5:.1f} {cy-3:.1f}"/></g>')
+    elif kind == "github":
+        out += (f'<g transform="translate({bx+2:.1f},{by+2:.1f}) scale(0.5)">'
+                f'<path fill="#14100c" fill-rule="evenodd" clip-rule="evenodd" '
+                f'd="M12 2C6.48 2 2 6.58 2 12.24c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.56 2.35 1.11 2.92.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.4 9.4 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.24C22 6.58 17.52 2 12 2z"/></g>')
+    return out
+
+
+def footer_pieces():
+    """Single-row footer card sliced into static edges + individually clickable logo links."""
+    fh = 62
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    now_ist = dt.datetime.now(ist)
+    date_str = now_ist.strftime("%Y-%m-%d")
+    time_str = now_ist.strftime("%I:%M %p IST").lstrip("0")
+
+    links = [
+        ("linkedin", "LinkedIn", LINKEDIN),
+        ("portfolio", "Portfolio", PORTFOLIO),
+        ("email", "Email", "mailto:" + EMAIL),
+        ("github", "GitHub", GITHUB_URL),
+    ]
+    gap = 8
+    specs = []
+    for kind, label, href in links:
+        lw = tw(label, 10.5, 600)
+        pw = round(7 + 16 + 7 + lw + 9)
+        specs.append((kind, label, href, pw))
+    total_pills_w = sum(p[3] for p in specs) + gap * (len(specs) - 1)
+    start_x = round((W - total_pills_w) / 2)
+
+    body = t(26, 34, f"GITHUB.COM/{USER.upper()}", 9.5, MUTED, MONO, 400, extra='letter-spacing="1"')
+    body += t(754, 27, f"UPDATED {date_str}", 8, MUTED, MONO, 400, "end", 'letter-spacing="0.8"')
+    body += t(754, 40, time_str, 8, TXT2, MONO, 400, "end", 'letter-spacing="0.8"')
+
+    slices = [("footer_l.svg", start_x, 0, None, f"GITHUB.COM/{USER.upper()}")]
+    cur_x = start_x
+    for i, (kind, label, href, pw) in enumerate(specs):
+        by = (fh - 28) / 2
+        body += (f'<rect x="{cur_x}" y="{by:.1f}" width="{pw}" height="28" rx="4" fill="#fff" fill-opacity=".04" '
+                 f'stroke="#fff" stroke-opacity=".2"/>')
+        body += footer_icon(kind, cur_x + 7, by + 6)
+        body += fit(cur_x + 30, by + 18, label, 10.5, TXT, UI, 600)
+        slice_w = pw + (gap if i < len(specs) - 1 else 0)
+        slices.append((f"footer_{i+1}.svg", slice_w, cur_x, href, f"{label} ({clean(href)})"))
+        cur_x += slice_w
+    slices.append(("footer_r.svg", W - cur_x, cur_x, None, f"Updated {date_str} {time_str}"))
+
+    return [(fname, piece(W, fh, body, x0=x0, y0=0, pw=sw, ph=fh, pad=PAD, label=alt), sw, href, alt)
+            for fname, sw, x0, href, alt in slices]
 
 
 # ------------------------------------------------------------------ README
@@ -541,7 +600,7 @@ START, END = "<!--CARDS:START-->", "<!--CARDS:END-->"
 pct = lambda w: f"{w / W * 99.9:.3f}%"
 
 
-def readme_block(rows, lm_files, d):
+def readme_block(rows, lm_files, footer_row, d):
     out = ['<div align="center">']
     for row in rows:
         line = ""
@@ -560,12 +619,13 @@ def readme_block(rows, lm_files, d):
         for (fname, p) in lm_files[i:i + 2]:
             line += f'<a href="{esc(p["url"])}"><img src="assets/{fname}" alt="{esc(p["name"])}" width="49.95%" align="top"></a>'
         out.append(line + "<br>")
-    out.append('<img src="assets/skills.svg" alt="Skills" width="100%" align="top"><br>')
-    out.append('<img src="assets/footer.svg" alt="GitHub profile" width="100%" align="top">')
+    out.append('<img src="assets/skills.svg" alt="Core Skills" width="100%" align="top"><br>')
+    fline = ""
+    for fname, svg, w, href, alt in footer_row:
+        img = f'<img src="assets/{fname}" alt="{esc(alt)}" width="{pct(w)}" align="top">'
+        fline += f'<a href="{esc(href)}">{img}</a>' if href else img
+    out.append(fline)
     out.append("</div>")
-    out.append("")
-    out.append(f'<p align="center"><a href="{LINKEDIN}">LinkedIn</a> · <a href="{PORTFOLIO}">Portfolio</a> · '
-               f'<a href="mailto:{EMAIL}">Email</a> · <a href="https://github.com/{USER}">GitHub</a></p>')
     return "\n".join(out)
 
 
@@ -597,8 +657,10 @@ def main():
         (OUT / fname).write_text(landmark(p, i, i % 2), encoding="utf-8")
         lm.append((fname, p))
     (OUT / "skills.svg").write_text(skills_card(), encoding="utf-8")
-    (OUT / "footer.svg").write_text(footer_card(), encoding="utf-8")
-    write_readme(readme_block(rows, lm, d))
+    footer_row = footer_pieces()
+    for fname, svg, *_ in footer_row:
+        (OUT / fname).write_text(svg, encoding="utf-8")
+    write_readme(readme_block(rows, lm, footer_row, d))
     print(f"wrote {len(list(OUT.glob('*.svg')))} svgs + README.md  ({len(lm)} projects, newest commit first)")
 
 
