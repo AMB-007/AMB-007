@@ -265,9 +265,9 @@ def hdr_card(d):
     if len(lines) > 2:
         lines = [lines[0], lines[1][:57].rstrip() + "…"]
     cx, cy = 672, 80
-    b = lab(36, 42, "SHEET 01 · PROFILE") + t(36, 92, d["name"], 36, TXT, UI, 800, extra='letter-spacing="-.5"')
+    b = t(36, 74, d["name"], 36, TXT, UI, 800, extra='letter-spacing="-.5"')
     for i, ln in enumerate(lines):
-        b += t(36, 120 + i * 20, ln, 14, TXT2, UI)
+        b += t(36, 104 + i * 20, ln, 14, TXT2, UI)
     b += (f'<circle cx="{cx}" cy="{cy}" r="60" fill="none" stroke="#fff" stroke-opacity=".4" stroke-dasharray="3 3"/>'
           f'<path d="M{cx-66} {cy}H{cx+66}M{cx} {cy-66}V{cy+66}" stroke="#fff" stroke-opacity=".3"/>'
           f'<clipPath id="av"><circle cx="{cx}" cy="{cy}" r="47"/></clipPath>'
