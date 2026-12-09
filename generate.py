@@ -16,14 +16,17 @@ EMAIL = "arjunmbabu.ds@gmail.com"
 SHOW_PROFILE_VIEWS = True                      # komarev.com counter badge in the header
 MAX_PROJECTS = int(os.environ.get("MAX_PROJECTS", "6"))   # newest commit first
 SKILLS = [                                     # (group, colour key, [(name, 2-letter icon text), ...])
-    ("LANGUAGES", "lang", [("Python", "Py"), ("SQL", "SQ"), ("JavaScript", "JS"), ("HTML5", "H5"),
-                           ("CSS3", "C3"), ("C", "C"), ("PowerShell", ">_")]),
-    ("MACHINE LEARNING", "ml", [("Machine Learning", "ML"), ("Deep Learning", "DL"), ("NLP", "NL"),
-                                ("Scikit-learn", "Sk"), ("XGBoost", "XG"), ("LightGBM", "LG"),
-                                ("K-Means", "Km"), ("SHAP", "SH"), ("SMOTE", "SM"),
-                                ("Feature Engineering", "FE")]),
-    ("DATA & TOOLS", "tool", [("Data Analysis", "DA"), ("EDA", "ED"), ("Power BI", "PB"), ("MySQL", "My"),
-                              ("Flask", "Fl"), ("Jupyter Notebook", "Jp"), ("Git", "Gt"), ("GitHub", "GH")]),
+    ("PROGRAMMING", "prog", [("Python", "Py"), ("SQL", "SQ")]),
+    ("DATA ANALYSIS", "data", [("Pandas", "Pd"), ("NumPy", "Np"), ("EDA", "ED"), ("Data Cleaning", "DC"),
+                               ("Statistical Analysis", "St"), ("Data Visualization", "DV")]),
+    ("MACHINE LEARNING", "ml", [("Scikit-learn", "Sk"), ("Regression", "Rg"), ("Classification", "Cl"),
+                                ("Random Forest", "RF"), ("XGBoost", "XG"), ("K-Means", "Km"),
+                                ("Model Evaluation", "ME")]),
+    ("DEEP LEARNING & AI", "dl", [("CNN", "CN"), ("NLP", "NL"), ("Computer Vision", "CV"),
+                                  ("Generative AI", "GA"), ("LLMs", "LM"), ("RAG", "RG"),
+                                  ("Prompt Engineering", "PE")]),
+    ("AI DEVELOPMENT", "aidev", [("LangChain", "LC"), ("REST APIs", "AP"), ("JSON", "{}")]),
+    ("TOOLS & PLATFORMS", "tools", [("MySQL", "My"), ("Git", "Gt"), ("GitHub", "GH"), ("AWS", "AW"), ("OpenCV", "OC")]),
 ]
 # ================================================================================
 
@@ -36,7 +39,14 @@ UI = "'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-ser
 COPPER, GOLD, SLATE = "#ff8a3d", "#ffcf85", "#8b94a5"
 TXT, TXT2, MUTED, LABEL = "#f3efe9", "#b3aca3", "#7a746c", "#ff9a55"
 RING = [COPPER, GOLD, SLATE, "#5b6270"]
-GROUP_COL = {"lang": COPPER, "ml": GOLD, "tool": SLATE}
+GROUP_COL = {
+    "prog": COPPER,
+    "data": "#38bdf8",
+    "ml": GOLD,
+    "dl": "#c084fc",
+    "aidev": "#34d399",
+    "tools": "#94a3b8",
+}
 LANG_TILE = {"Python": "Py", "Jupyter Notebook": "Jp", "JavaScript": "JS", "HTML": "H5", "CSS": "C3", "C": "C",
              "SQL": "SQ", "PowerShell": ">_", "TypeScript": "TS", "Java": "Jv", "Batchfile": "Bt", "Shell": "Sh"}
 W = 780
@@ -417,7 +427,7 @@ def signal_card(d):
     tiles = [("CONTRIBUTIONS", d["total"], "", max(1000, d["total"]), COPPER),
              ("REPOS", d["repos"], "", 50, TXT), ("ACTIVE DAYS", d["active"], "", 365, TXT),
              ("LONGEST STREAK", d["streak"], "days", 30, TXT)]
-    b = lab(32, 46, "SHEET 02 · PROFILE SIGNAL") + t(32, 82, "At a glance", 24, TXT, UI, 800) + t(32, 102, "Live GitHub stats", 12, TXT2, UI)
+    b = lab(32, 46, "PROFILE SIGNAL") + t(32, 82, "At a glance", 24, TXT, UI, 800) + t(32, 102, "Live GitHub stats", 12, TXT2, UI)
     tw_, gap = (W - 64 - 3 * 14) / 4, 14
     for i, (k, v, unit, cap, col) in enumerate(tiles):
         x, y = 32 + i * (tw_ + gap), 120
@@ -492,7 +502,7 @@ def landmark(p, i, side):
 
 # ------------------------------------------------------------------ skills
 def skills_card():
-    x_lab, x0, xmax, rh, gap = 36, 186, 744, 28, 8
+    x_lab, x0, xmax, rh, gap = 36, 196, 744, 28, 8
     y = 62
     body, last_end = "", 0
     for gi, (gname, gk, items) in enumerate(SKILLS):
@@ -515,7 +525,7 @@ def skills_card():
         body += t(x_lab, y_top + 18, gname, 10, LABEL, MONO, 700, extra='letter-spacing="1.6"') + chips
         y += block
     h_ = y + 20
-    return piece(W, h_, lab(36, 44, "SHEET 03 · SKILLS") + body, label="Skills: " + ", ".join(n for _, _, g in SKILLS for n, _ in g))
+    return piece(W, h_, lab(36, 44, "CORE SKILLS") + body, label="Core Skills: " + ", ".join(n for _, _, g in SKILLS for n, _ in g))
 
 
 def footer_card():
