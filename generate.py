@@ -346,16 +346,16 @@ def city_card(d):
     mx = max(mx, 1)
     peak_cell = max((k for k, v in cnt.items() if v == mx), key=lambda k: k[0] * 7 + k[1]) if d["busiest"] else None
     sty = {0: ("rgba(255,255,255,.04)", "rgba(255,255,255,.02)", "rgba(255,255,255,.03)", "#ffffff", .13),
-           1: ("rgba(255,150,90,.40)", "rgba(255,138,61,.14)", "rgba(255,138,61,.24)", "#ffb27d", .8),
-           2: ("rgba(255,180,125,.58)", "rgba(255,138,61,.20)", "rgba(255,138,61,.34)", "#ffc79e", .9),
-           3: ("rgba(255,215,175,.80)", "rgba(255,138,61,.30)", "rgba(255,138,61,.48)", "#ffe2c4", .95),
+           1: ("rgba(56,189,248,.68)", "rgba(14,165,233,.28)", "rgba(14,165,233,.46)", "#7dd3fc", .85),
+           2: ("rgba(52,211,153,.78)", "rgba(16,185,129,.34)", "rgba(16,185,129,.52)", "#6ee7b7", .90),
+           3: ("rgba(192,132,252,.85)", "rgba(147,51,234,.38)", "rgba(168,85,247,.58)", "#e9d5ff", .95),
            4: ("#fff3c4", "rgba(255,176,32,.85)", "rgba(255,205,80,.92)", "#fff8dc", 1)}
 
     def lvl(k, n):
         if n == 0: return 0
         if k == peak_cell: return 4
         q = n / mx
-        return 1 if q < .1 else 2 if q < .28 else 3
+        return 1 if q < .08 else 2 if q < .20 else 3
     polys, pk = [], None
     for s in range(0, nW + 8):
         for (c, r), n in cnt.items():
@@ -387,21 +387,26 @@ def city_card(d):
               + t(pk[0], pk[1] - 40, f"PEAK DAY · {d['busiest']}", 10, "#ffd479", MONO, 700, "middle", 'letter-spacing="1.5"'))
     g += "</g>"
     key_x = 744
-    key = t(key_x - 252, 40, "KEY", 9, TXT2, MONO, 400, extra='letter-spacing="1"')
-    items = [("NONE", "rgba(255,255,255,.05)", "rgba(255,255,255,.5)"), ("LOW", "rgba(255,150,90,.45)", "rgba(255,255,255,.5)"),
-             ("HIGH", "rgba(255,215,175,.85)", "rgba(255,255,255,.5)"), ("PEAK", "#fff3c4", "#fff8dc")]
-    kx = key_x - 220
+    items = [("NONE", "rgba(255,255,255,.05)", "rgba(255,255,255,.5)"),
+             ("LOW", "rgba(56,189,248,.68)", "#7dd3fc"),
+             ("MID", "rgba(52,211,153,.78)", "#6ee7b7"),
+             ("HIGH", "rgba(192,132,252,.85)", "#e9d5ff"),
+             ("PEAK", "#fff3c4", "#fff8dc")]
+    total_w = sum(17 + len(n) * 6 + 14 for n, _, _ in items) - 14
+    kx = key_x - total_w
+    key = t(kx - 32, 40, "KEY", 9, TXT2, MONO, 400, extra='letter-spacing="1"')
     for name, f, s_ in items:
         key += f'<rect x="{kx}" y="31" width="11" height="11" fill="{f}" stroke="{s_}"/>' + t(kx + 17, 40, name, 9, TXT2, MONO, 400, extra='letter-spacing="1"')
         kx += 17 + len(name) * 6 + 14
-    body = (g + lab(36, 44, "FIG. 01 · CONTRIBUTION CITY") + t(36, 98, d["total"], 46, "#fff", UI, 800)
+    body = (g + lab(36, 44, "CONTRIBUTION CITY") + t(36, 98, d["total"], 46, "#fff", UI, 800)
             + f'<rect x="36" y="106" width="54" height="3" fill="{COPPER}"/>'
             + t(36, 134, "contributions in the last year", 12, TXT2, UI)
             + t(36, 172, f"{d['active']} active days", 12, TXT2, UI) + t(36, 192, f"Busiest day: {d['busiest']}", 12, TXT2, UI)
             + t(36, 396, "@" + d["login"].lower(), 11, TXT2, MONO)
             + t(36, 415, "Every building is a day · taller = more contributions", 11, TXT2, MONO) + key)
-    glow = ('<defs><radialGradient id="cg" cx=".8" cy=".95" r=".55"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".14"/>'
-            '<stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient></defs>'
+    glow = ('<defs><radialGradient id="cg" cx=".8" cy=".95" r=".55"><stop offset="0" stop-color="#a855f7" stop-opacity=".13"/>'
+            '<stop offset=".55" stop-color="#38bdf8" stop-opacity=".06"/>'
+            '<stop offset="1" stop-color="#101216" stop-opacity="0"/></radialGradient></defs>'
             f'<rect width="{w_}" height="{h_}" rx="6" fill="url(#cg)"/>')
     return piece(w_, h_, body, glow=glow, label=f"Contribution city: {d['total']} contributions in the last year")
 
